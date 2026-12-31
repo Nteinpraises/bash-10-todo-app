@@ -68,9 +68,18 @@ cmd_list() {
 
     printf "%-3s %-7s %-9s %s\n" ID status priority title
 
-    while IFS='|' read -r id status priority title; do 
+   awk -F'|' '{
+    if ($3 == "high") rank = 1
+    else if ($3 == "medium") rank = 2
+    else rank = 3
+    print rank "|" $0
+    }' "$DATA_FILE" |
+    
+    sort -t'|' -k1,1n -k2,2n |
+    cut -d'|' -f2- |
+    while IFS='|' read -r id status priority title; do
         printf "%-3s %-7s %-9s %s\n" "$id" "$status" "$priority" "$title"
-    done < "$DATA_FILE"
+    done
 }
 
 cmd_done() {
