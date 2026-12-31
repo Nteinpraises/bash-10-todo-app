@@ -1,18 +1,15 @@
-# To-Do App
+# Bash Day 10: Terminal To-Do App
 
-This Bash script, `todo.sh`, manages a to-do list from the terminal.
+A Bash script for adding, listing, completing and deleting
+tasks directly from the terminal.
 
-## Problem Statement
+## Features
 
-Developers spend their day in the terminal, so checking tasks should not
-mean opening another app. `todo.sh` adds, lists, completes and deletes tasks
-with one short command each.
-
-## Tech Stack
-
-- Bash
-- awk, sort and cut
-- Git and GitHub (feature branch and pull request workflow)
+- Add tasks with low, medium or high priority.
+- List tasks with high priority first.
+- Mark tasks as completed or delete them.
+- Validate task IDs, priorities and titles.
+- Store tasks locally.
 
 ## Installation
 
@@ -22,82 +19,52 @@ cd bash-10-todo-app
 chmod +x todo.sh
 ```
 
-## Commands
-
-Add a task. The priority is optional (low, medium or high) and defaults to
-medium. The `-p` option must come before the title:
-
-```text
-$ ./todo.sh add "Finish grade report"
-Added task 1
-$ ./todo.sh add -p high "Submit Day 9 fixes"
-Added task 2
-```
-
-List all tasks, high priority first:
-
-```text
-$ ./todo.sh list
-ID  STATUS  PRIORITY  TITLE
-2   todo    high      Submit Day 9 fixes
-1   todo    medium    Finish grade report
-```
-
-Mark a task as done:
-
-```text
-$ ./todo.sh done 1
-Task 1 done
-```
-
-Delete a task:
-
-```text
-$ ./todo.sh delete 2
-Task 2 deleted
-```
-
-Show the help message:
+## Usage
 
 ```bash
+./todo.sh add "Finish report"
+./todo.sh add -p high "Submit project"
+./todo.sh list
+./todo.sh done 1
+./todo.sh delete 2
 ./todo.sh help
 ```
 
-Running `./todo.sh` with no arguments shows the list, or a friendly message
-when there are no tasks yet.
+Running `./todo.sh` without arguments displays the task list.
 
-## Where Tasks Are Stored
+The default priority is `medium`.
 
-Tasks are saved in `~/.local/share/todo/todo.txt`, one per line in the
-format `id|status|priority|title`. Set the `TODO_FILE` variable to use
-another file, which is useful for testing:
+## Storage
+
+Tasks are stored in `~/.local/share/todo/todo.txt`
+using the format `id|status|priority|title`.
+
+Use `TODO_FILE` to override the storage location.
+
+New IDs are generated using the highest existing ID plus one.
+Updates use a temporary file and `mv`.
+
+## Error Handling
+
+Invalid or unknown IDs, missing titles, unsupported priorities,
+titles containing `|` and unknown commands return exit code `1`.
+
+## Testing
 
 ```bash
-export TODO_FILE=/tmp/todo-test.txt
+bash -n todo.sh
+shellcheck todo.sh
 ```
 
-New tasks get the highest existing ID plus one. `done` and `delete` write
-the result to a temporary file and then replace the original with `mv`.
+## Screenshot
 
-## Errors
+![assets/img/Pasted image.png](<assets/img/Pasted image.png>)
 
-Each of these prints a message on stderr and exits with status 1:
+## Known Limitations
 
-- `done` or `delete` with a missing, non-numeric or unknown ID
-- `add` with no title
-- A title containing the `|` character
-- A priority other than low, medium or high
-- An unknown command
-
-## screenshot
-
-![alt text](<assets/img/Pasted image.png>)
-
-## Known Limits
-
-- Deleting the task with the highest ID means the next task reuses that ID.
-- Titles cannot contain the `|` character.
-- IDs above 999 misalign the columns.
+- Deleting the highest ID allows that ID to be reused.
+- Titles cannot contain `|`.
+- IDs above 999 may affect column alignment.
 
 ## Author
 

@@ -83,24 +83,45 @@ cmd_list() {
 }
 
 cmd_done() {
+    local id="${1:-}"
+
+    [[ "$id" =~ ^[1-9][0-9]*$ ]] || die "ID must be a positive whole number"
+
     init_storage
-    local id="$1"
     local tmp
     tmp=$(mktemp "$DATA_FILE.XXXXXX")
 
-    awk -F'|' -v OFS='|' -v id="$id" '$1 == id { $2 = "done" } { print }' "$DATA_FILE" > "$tmp"
+    if ! awk -F'|' -v OFS='|' -v id="$id" '
+    $1 == id { $2 = "done"; found = 1 }
+    { print }
+    END { if (!found) exit 1 }
+    ' "$DATA_FILE" > "$tmp"; then
+    rm -f -- "$tmp"
+    die "Task $id not found"
+    fi
     mv "$tmp" "$DATA_FILE"
 
     echo "Task $id done"
 }
 
 cmd_delete() {
+    local id="${1:-}"
+
+    [[ "$id" =~ ^[1-9][0-9]*$ ]] || die "ID must be a positive whole number"
+
     init_storage
-    local id="$1"
+
     local tmp
     tmp=$(mktemp "$DATA_FILE.XXXXXX")
 
-    awk -F'|' -v id="$id" '$1 != id' "$DATA_FILE" > "$tmp"
+    if ! awk -F'|' -v id="$id" '
+    $1 == id { found = 1; next }
+    { print }
+    END { if (!found) exit 1 }
+    ' "$DATA_FILE" > "$tmp"; then
+    rm -f -- "$tmp"
+    die "Task $id not found"
+    fi
     mv "$tmp" "$DATA_FILE"
 
     echo "Task $id deleted"
